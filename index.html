@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cute Valentine</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===== BODY BACKGROUND ===== */
+body{
+  height:100vh;
+  font-family:'Fredoka', sans-serif;
+  overflow-x:hidden;
+  color:#fff;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,182,218,.35), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(173,123,255,.35), transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(255,200,230,.3), transparent 40%),
+    linear-gradient(135deg, #14001f, #2b0036);
+}
+
+/* ✨ star texture */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    radial-gradient(white 1px, transparent 1px),
+    radial-gradient(white 1px, transparent 1px);
+  background-size:60px 60px, 90px 90px;
+  background-position:0 0, 30px 40px;
+  opacity:.12;
+  animation:starsMove 40s linear infinite;
+  pointer-events:none;
+  z-index:-2;
+}
+@keyframes starsMove{
+  to{background-position:600px 800px, 430px 520px}
+}
+
+/* ===== GLOWING BLOBS ===== */
+.blob{
+  position:fixed;
+  width:420px;
+  height:420px;
+  border-radius:50%;
+  filter:blur(100px);
+  opacity:.45;
+  animation:blobMove 18s infinite alternate ease-in-out;
+  z-index:-3;
+}
+.blob.pink{background:#ff6ec7;top:-120px;left:-120px}
+.blob.purple{background:#9b5cff;bottom:-140px;right:-140px;animation-delay:6s}
+.blob.rose{background:#ff9de2;top:45%;left:55%;animation-delay:12s}
+
+@keyframes blobMove{
+  to{transform:translate(140px,80px) scale(1.15)}
+}
+
+/* ===== PAGES ===== */
+.page{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition:.6s ease;
+}
+.hidden{
+  opacity:0;
+  pointer-events:none;
+  transform:scale(.95);
+}
+
+/* ===== CARD ===== */
+.card{
+  position:relative;
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(18px);
+  border-radius:36px;
+  padding:36px 26px;
+  width:min(90%,420px);
+  text-align:center;
+}
+.card{
+  animation:float 4s ease-in-out infinite;
+}
+
+#game .card{
+  animation:none;
+  transform:none; /* VERY important */
+}
+.card::before{
+  content:'';
+  position:absolute;
+  inset:-28px;
+  border-radius:40px;
+  background:radial-gradient(circle, rgba(255,110,199,.45), transparent 70%);
+  z-index:50;
+  animation:pulseGlow 3s infinite;
+}
+.card::before{
+  pointer-events:none;
+}
+@keyframes pulseGlow{50%{opacity:.8}}
+@keyframes float{50%{transform:translateY(-14px)}}
+
+/* ===== TEXT ===== */
+h1{font-size:24px}
+p{font-size:15px}
+
+/* ===== BUTTONS ===== */
+.buttons{
+  margin-top:30px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+button{
+  border:none;
+  padding:14px 30px;
+  border-radius:999px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.35s ease;
+  width:100%;
+}
+button:hover{transform:scale(1.08)}
+.primary{
+  background:linear-gradient(135deg,#ff6ec7,#ff9de2);
+  color:white;
+}
+.secondary{
+  background:white;
+  color:#333;
+}
+
+/* ===== QUESTION ===== */
+.choice{
+  display:flex;
+  gap:20px;
+  justify-content:center;
+  margin-top:30px;
+  position:relative;
+}
+.choice.center .yes-btn{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%) scale(1.2);
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+  50%{box-shadow:0 0 30px rgba(255,110,199,.9)}
+}
+.no-btn.escape{
+  transform:translate(var(--x),var(--y)) rotate(25deg);
+  opacity:0;
+  pointer-events:none;
+}
+
+/* ===== FLOATING EMOJIS ===== */
+.bg-heart{
+  position:fixed;
+  bottom:-40px;
+  pointer-events:none;
+  animation:floatUp linear forwards;
+  opacity:.9;
+  filter:drop-shadow(0 0 6px rgba(255,150,200,.6));
+  z-index:2; /* 👈 bring above background, below cards */
+}
+.bg-heart{
+  pointer-events:none;
+}
+@keyframes floatUp{
+  from{transform:translateY(0) scale(.8);opacity:0}
+  10%{opacity:.9}
+  to{transform:translateY(-110vh) translateX(var(--x)) scale(1.2);opacity:0}
+}
+
+/* ===== KISS OVERLAY ===== */
+.kiss-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.6s ease;
+  z-index:10;
+}
+.kiss-overlay.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.kiss-overlay img{
+  width:220px;
+  animation:kissPop .8s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes kissPop{
+  from{transform:scale(.3);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+/* ===== RESPONSIVE ===== */
+@media (min-width:600px){
+  .card{padding:44px 36px}
+  h1{font-size:28px}
+  p{font-size:16px}
+  .buttons{flex-direction:row}
+  button{width:auto}
+}
+@media (min-width:1024px){
+  h1{font-size:32px}
+  p{font-size:17px}
+}
+
+.corner-btn{
+  position:fixed;
+
+  top:auto;          /* 🔥 important */
+  bottom:20px;      /* force bottom */
+
+  width:54px;
+  height:54px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.25);
+
+  display:flex;              /* perfect emoji centering */
+  align-items:center;
+  justify-content:center;
+
+  font-size:24px;
+  cursor:pointer;
+
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(12px);
+
+  color:#fff;
+
+  z-index:99999;   /* higher than EVERYTHING */
+}
+
+.corner-btn:hover{
+  transform:translateY(-4px) scale(1.08);
+  background:rgba(255,255,255,.2);
+}
+
+.corner-left{ left:20px; }
+.corner-right{ right:20px; }
+
+/* fade-in text */
+.fade-text{
+  opacity:0;
+  animation: fadeIn 1.2s ease forwards;
+}
+
+@keyframes fadeIn{
+  to{opacity:1}
+}
+
+/* broken hearts */
+.broken-heart{
+  position:fixed;
+  bottom:-30px;
+  font-size:18px;
+  animation: brokenUp 5s linear forwards;
+  opacity:.8;
+  pointer-events:none;
+  z-index:1;
+}
+
+@keyframes brokenUp{
+  to{
+    transform:translateY(-110vh) translateX(var(--x));
+    opacity:0;
+  }
+}
+
+/* delayed back button */
+.delayed-back{
+  margin-top:28px;
+  opacity:0;
+  animation: fadeIn .8s ease forwards;
+  animation-delay:1.6s;
+}
+
+/* mini game */
+
+.game-area{
+  position:relative;
+  z-index:5;
+  width:100%;
+  height:300px;
+  margin-top:20px;
+  overflow:hidden;   /* keep hearts inside the box */
+  border-radius:20px;
+  background:rgba(255,255,255,.06);
+}
+
+.game-heart{
+  position:absolute;
+  font-size:28px;
+  cursor:pointer;
+  z-index:999;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  width:44px;
+  height:44px;
+
+  user-select:none;
+  touch-action:manipulation;
+}
+
+
+@keyframes gameFall{
+  from{
+    transform: translateY(-40px);
+    opacity:1;
+  }
+  to{
+    transform: translateY(340px); /* slightly more than game-area height */
+    opacity:0;
+  }
+}
+.card{
+  position:relative;
+  z-index:1;
+}
+.page{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition:.6s ease;
+  z-index:0; /* ADD THIS */
+}
+#owchText{
+  color:#ffd6f3;
+  text-shadow:0 0 12px rgba(255,150,220,.8);
+}
+</style>
+</head>
+
+<body>
+
+<div class="blob pink"></div>
+<div class="blob purple"></div>
+<div class="blob rose"></div>
+
+<!-- START -->
+<section id="start" class="page">
+  <div class="card">
+    <h1>Hey beautiful ^^</h1>
+    <p>Open them :) </p>
+    <div class="buttons">
+      <button class="primary" onclick="openPage('message')">Beautiful Message 💌</button>
+      <button class="primary" onclick="openPage('question')">Be My Valentine 💖</button>
+    </div>
+  </div>
+</section>
+
+<!-- MESSAGE -->
+<section id="message" class="page hidden">
+  <div class="card">
+    <p id="typeText" style="font-family:'Fredoka';font-size:28px"></p>
+    <div class="buttons">
+      <button class="secondary" onclick="openPage('start')">Back</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTION -->
+<section id="question" class="page hidden">
+  <div class="card">
+    <h1>Will you be my Valentine? 💖</h1>
+    <div class="choice" id="choiceBox">
+      <button class="primary yes-btn" onclick="sayYes()">Yes 💕</button>
+      <button class="secondary no-btn" id="noBtn" onclick="escapeNo()">No 🙈</button>
+    </div>
+  </div>
+</section>
+
+<!-- SOFT QUESTION PAGE -->
+<section id="softQuestion" class="page hidden">
+  <div class="card" id="softCard">
+    <h1>Will you be my Valentine? 💖</h1>
+
+    <div class="buttons">
+      <button class="secondary" onclick="softNo()">No</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- KISS -->
+<div class="kiss-overlay" id="kiss">
+  <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif">
+  <h2>Yayyy 💖</h2>
+  <p>You just made me the happiest 🥺</p>
+
+  <button class="secondary" style="margin-top:25px"
+          onclick="closeKiss()">
+    Back ⬅
+  </button>
+</div>
+
+<script>
+function openPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+
+  allowBgEmojis = id !== 'game'; // 🎯 disable on game
+
+  if(id === 'message') setTimeout(startTyping,300);
+  if(id === 'game') startGame();
+}
+
+function escapeNo(){
+  const no=document.getElementById('noBtn');
+  const box=document.getElementById('choiceBox');
+  no.style.setProperty('--x',(Math.random()*300-150)+'px');
+  no.style.setProperty('--y',(Math.random()*300-150)+'px');
+  no.classList.add('escape');
+  box.classList.add('center');
+}
+
+function sayYes(){
+  document.getElementById('kiss').classList.add('show');
+}
+
+const messageText = `If I’m being honest—
+I don’t think about forever.
+I just know...
+today is better
+with you in it.
+I love you :3`;
+
+let t = 0;
+
+function startTyping(){
+
+  const el = document.getElementById('typeText');
+  el.innerHTML='';
+  t = 0;
+
+  setTimeout(type, 600); // 🎬 dramatic delay before starting
+}
+
+function type(){
+
+  const el = document.getElementById('typeText');
+
+  if(messageText[t] === '\n'){
+    el.innerHTML += '<br><br>'; // extra spacing between lines
+    t++;
+
+    setTimeout(type, 450); // ⏸ pause after each line
+    return;
+  }
+
+  el.innerHTML += messageText[t];
+  t++;
+
+  if(t < messageText.length){
+
+    // slower speed
+    let speed = 85;
+
+    // longer pause after punctuation
+    if(".—...".includes(messageText[t-1])){
+      speed = 220;
+    }
+
+    setTimeout(type, speed);
+  }
+}
+
+/* floating emojis */
+let allowBgEmojis = true;
+const bgEmojis=['❤','🌹','✨','💞','💋'];
+setInterval(()=>{
+  if(!allowBgEmojis) return; // 🚫 stop on game page
+
+  const e=document.createElement('div');
+  e.className='bg-heart';
+  e.innerHTML=bgEmojis[Math.floor(Math.random()*bgEmojis.length)];
+  e.style.left=Math.random()*100+'%';
+  e.style.setProperty('--x',(Math.random()*120-60)+'px');
+  e.style.animationDuration=(5+Math.random()*4)+'s';
+  e.style.fontSize=(18+Math.random()*24)+'px';
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),9000);
+},500);
+function closeKiss(){
+  document.getElementById('kiss').classList.remove('show');
+  openPage('start'); // go back to main page
+}
+</script>
+
+<button class="corner-btn corner-right" onclick="openPage('softQuestion')">
+  💔
+</button>
+
+<script>function softNo(){
+  const card = document.getElementById('softCard');
+
+  card.innerHTML = `
+    <p class="fade-text" style="
+      font-family:'Fredoka', sans-serif;
+      font-size:32px;
+      font-weight:600;
+      line-height:1.4;
+    ">
+      If you don't wanna be then sure :)
+    </p>
+
+    <div class="buttons delayed-back">
+      <button class="secondary" onclick="openPage('start')">
+        Back
+      </button>
+    </div>
+  `;
+
+  brokenHearts();
+}
+
+
+/* broken heart float */
+function brokenHearts(){
+  for(let i=0;i<8;i++){
+    setTimeout(()=>{
+      const b=document.createElement('div');
+      b.className='broken-heart';
+      b.innerHTML='💔';
+      b.style.left=Math.random()*100+'%';
+      b.style.setProperty('--x',(Math.random()*120-60)+'px');
+      document.body.appendChild(b);
+      setTimeout(()=>b.remove(),5000);
+    },i*250);
+  }
+}
+</script>
+
+<button class="corner-btn corner-left"
+        onclick="openPage('game')"
+>
+  🎮
+</button>
+
+<!-- MINI GAME -->
+<section id="game" class="page hidden">
+  <div class="card">
+    <h1>Catch the Hearts 💖</h1>
+    <p>Tap the hearts before they escape!</p>
+
+    <div style="margin:14px 0">
+      <select id="difficulty">
+        <option value="easy">Easy 💗</option>
+        <option value="normal" selected>Normal 💖</option>
+        <option value="hard">Hard 💀</option>
+      </select>
+    </div>
+
+    <p>Score: <span id="score">0</span></p>
+    <div class="buttons">
+  <button class="secondary" onclick="leaveGame()">⬅ Back</button>
+</div>
+
+    <div class="game-area" id="gameArea"></div>
+  </div>
+</section>
+
+<script>
+let score = 0;
+let gameInterval;
+let gameOver = false;
+let fallSpeed;
+let spawnRate;
+
+function startGame(){
+
+  const popSound = document.getElementById('popSound');
+}
+
+function startGame(){
+  score = 0;
+  gameOver = false;
+
+  const diff = document.getElementById('difficulty').value;
+
+  // 🎚 difficulty settings
+  if(diff === 'easy'){
+    fallSpeed = 4500;
+    spawnRate = 1100;
+  }else if(diff === 'hard'){
+    fallSpeed = 2800;
+    spawnRate = 650;
+  }else{
+    fallSpeed = 3800;
+    spawnRate = 900;
+  }
+
+  document.getElementById('score').innerText = score;
+
+  const area = document.getElementById('gameArea');
+  area.innerHTML = '';
+
+  clearInterval(gameInterval);
+  gameInterval = setInterval(spawnHeart, spawnRate);
+}
+
+function spawnHeart(){
+  if(gameOver) return;
+
+  const area = document.getElementById('gameArea');
+  const h = document.createElement('div');
+
+  h.className = 'game-heart';
+  h.innerHTML = '💖';
+  h.style.left = Math.random()*85 + '%';
+  h.style.animation = `gameFall ${fallSpeed}ms linear forwards`;
+
+ h.addEventListener("pointerdown", () => {
+
+  popSound.currentTime = 0;
+  popSound.play();
+
+  score++;
+  document.getElementById('score').innerText = score;
+  h.remove();
+
+  if(score % 4 === 0){
+    fallSpeed = Math.max(1200, fallSpeed - 300);
+    spawnRate = Math.max(300, spawnRate - 80);
+
+    clearInterval(gameInterval);
+    gameInterval = setInterval(spawnHeart, spawnRate);
+  }
+});
+
+  area.appendChild(h);
+
+  // miss = game over
+ setTimeout(()=>{
+  if(area.contains(h)){
+    h.remove();
+    endGame();
+  }
+}, fallSpeed);
+}
+
+function endGame(){
+  gameOver = true;
+  clearInterval(gameInterval);
+
+  const area = document.getElementById('gameArea');
+  area.innerHTML = `
+    <p id="owchText" style="
+  font-family:'Fredoka', sans-serif;
+  font-size:38px;
+  font-weight:600;
+  "></p>
+
+    <div style="margin-top:20px;text-align:center">
+      <button class="secondary" onclick="startGame()">Restart 🔁</button>
+    </div>
+  `;
+
+  typeOwch();
+}
+
+// ⌨️ typewriter effect
+const owchMessages = [
+  "You LOST!! 😆",
+  "Too slow!!😜",
+  "Game Over 🎮",
+  "The hearts escaped! LOSER!🤣",
+  "Try again 💪"
+];
+let owchIndex = 0;
+let owchMsg = "";
+
+function typeOwch(){
+
+  // 🎲 pick a random message
+  owchMsg = owchMessages[Math.floor(Math.random() * owchMessages.length)];
+
+  const el = document.getElementById('owchText');
+  owchIndex = 0;
+  el.innerHTML = '';
+
+  const i = setInterval(()=>{
+    el.innerHTML += owchMsg[owchIndex];
+    owchIndex++;
+    if(owchIndex >= owchMsg.length) clearInterval(i);
+  }, 60);
+}
+function leaveGame(){
+
+  gameOver = true;
+  clearInterval(gameInterval);
+
+  document.getElementById('gameArea').innerHTML = '';
+
+  openPage('start');
+}
+</script>
+<audio id="popSound" preload="auto">
+  <source src="https://assets.mixkit.co/sfx/preview/mixkit-bubble-pop-up-alert-notification-2357.mp3" type="audio/mpeg">
+</audio>
+</body>
+</html>
